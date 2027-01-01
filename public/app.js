@@ -22,16 +22,33 @@
     brightness: 100,
   };
 
+  function clampBrightness(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return DEFAULT_PREFS.brightness;
+    return Math.min(100, Math.max(30, Math.round(num)));
+  }
+
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_PREFS };
       const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ...DEFAULT_PREFS };
+      }
       return {
-        ...DEFAULT_PREFS,
-        ...parsed,
+        format24: typeof parsed.format24 === 'boolean' ? parsed.format24 : DEFAULT_PREFS.format24,
+        showSeconds:
+          typeof parsed.showSeconds === 'boolean' ? parsed.showSeconds : DEFAULT_PREFS.showSeconds,
+        showDate: typeof parsed.showDate === 'boolean' ? parsed.showDate : DEFAULT_PREFS.showDate,
+        sound: typeof parsed.sound === 'boolean' ? parsed.sound : DEFAULT_PREFS.sound,
+        wakeLock: typeof parsed.wakeLock === 'boolean' ? parsed.wakeLock : DEFAULT_PREFS.wakeLock,
+        burnInProtect:
+          typeof parsed.burnInProtect === 'boolean'
+            ? parsed.burnInProtect
+            : DEFAULT_PREFS.burnInProtect,
         theme: THEMES.includes(parsed.theme) ? parsed.theme : DEFAULT_PREFS.theme,
-        brightness: Math.min(100, Math.max(30, Number(parsed.brightness) || 100)),
+        brightness: clampBrightness(parsed.brightness),
       };
     } catch {
       return { ...DEFAULT_PREFS };
@@ -665,7 +682,7 @@
   });
 
   dom.brightnessSlider.addEventListener('input', (e) => {
-    prefs.brightness = Number(e.target.value);
+    prefs.brightness = clampBrightness(e.target.value);
     savePrefs(prefs);
     applyPrefs(false);
   });
