@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="description" content="專為平板與電腦設計的極簡機械翻頁時鐘，支援全螢幕播放、螢幕恆亮、直橫向自適應、多款質感主題與擬真翻頁音效。" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="翻頁時鐘" />
+  <title>翻頁時鐘 · Flip Clock</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <h1 class="sr-only">全螢幕機械翻頁時鐘</h1>
+
+  <!-- Brightness dimmer veil for bedside tablet use -->
+  <div id="dimmer-veil" class="dimmer-veil" aria-hidden="true"></div>
+
+  <!-- Main stage -->
+  <main id="clock-stage" class="stage" aria-label="翻頁時鐘畫面">
+    <div id="clock-drift" class="clock-drift">
+      <!-- Optional subtle date header -->
+      <div id="date-bar" class="date-bar" aria-live="polite">
+        <span id="date-text" class="date-text"></span>
+        <span id="weekday-text" class="weekday-text"></span>
+      </div>
+
+      <!-- Flip clock cards -->
+      <section
+        id="flip-clock"
+        class="flip-clock"
+        data-show-seconds="false"
+        aria-label="目前時間"
+        role="timer"
+      >
+        <!-- Hours -->
+        <div class="flip-unit" id="unit-hours" data-unit="hours">
+          <div class="flip-card">
+            <div class="half half-top">
+              <div class="digit-inner" data-role="top-static">00</div>
+              <div class="half-shade" data-role="top-shade"></div>
+            </div>
+            <div class="half half-bottom">
+              <div class="digit-inner" data-role="bottom-static">00</div>
+              <div class="half-shade" data-role="bottom-shade"></div>
+            </div>
+            <div class="flip-leaf" data-role="leaf">
+              <div class="leaf-face leaf-front">
+                <div class="digit-inner" data-role="leaf-front">00</div>
+                <div class="leaf-shade" data-role="front-shade"></div>
+              </div>
+              <div class="leaf-face leaf-back">
+                <div class="digit-inner" data-role="leaf-back">00</div>
+                <div class="leaf-shade" data-role="back-shade"></div>
+              </div>
+            </div>
+            <span class="hinge-pin hinge-pin-left" aria-hidden="true"></span>
+            <span class="hinge-pin hinge-pin-right" aria-hidden="true"></span>
+            <div class="hinge-line" aria-hidden="true"></div>
+            <span id="meridiem-badge" class="meridiem-badge" aria-hidden="true">AM</span>
+          </div>
+        </div>
+
+        <!-- Minutes -->
+        <div class="flip-unit" id="unit-minutes" data-unit="minutes">
+          <div class="flip-card">
+            <div class="half half-top">
+              <div class="digit-inner" data-role="top-static">00</div>
+              <div class="half-shade" data-role="top-shade"></div>
+            </div>
+            <div class="half half-bottom">
+              <div class="digit-inner" data-role="bottom-static">00</div>
+              <div class="half-shade" data-role="bottom-shade"></div>
+            </div>
+            <div class="flip-leaf" data-role="leaf">
+              <div class="leaf-face leaf-front">
+                <div class="digit-inner" data-role="leaf-front">00</div>
+                <div class="leaf-shade" data-role="front-shade"></div>
+              </div>
+              <div class="leaf-face leaf-back">
+                <div class="digit-inner" data-role="leaf-back">00</div>
+                <div class="leaf-shade" data-role="back-shade"></div>
+              </div>
+            </div>
+            <span class="hinge-pin hinge-pin-left" aria-hidden="true"></span>
+            <span class="hinge-pin hinge-pin-right" aria-hidden="true"></span>
+            <div class="hinge-line" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Seconds (optional) -->
+        <div class="flip-unit flip-unit-seconds" id="unit-seconds" data-unit="seconds" hidden>
+          <div class="flip-card">
+            <div class="half half-top">
+              <div class="digit-inner" data-role="top-static">00</div>
+              <div class="half-shade" data-role="top-shade"></div>
+            </div>
+            <div class="half half-bottom">
+              <div class="digit-inner" data-role="bottom-static">00</div>
+              <div class="half-shade" data-role="bottom-shade"></div>
+            </div>
+            <div class="flip-leaf" data-role="leaf">
+              <div class="leaf-face leaf-front">
+                <div class="digit-inner" data-role="leaf-front">00</div>
+                <div class="leaf-shade" data-role="front-shade"></div>
+              </div>
+              <div class="leaf-face leaf-back">
+                <div class="digit-inner" data-role="leaf-back">00</div>
+                <div class="leaf-shade" data-role="back-shade"></div>
+              </div>
+            </div>
+            <span class="hinge-pin hinge-pin-left" aria-hidden="true"></span>
+            <span class="hinge-pin hinge-pin-right" aria-hidden="true"></span>
+            <div class="hinge-line" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Subtle toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings popover -->
+  <aside id="settings-panel" class="settings-panel" aria-label="時鐘設定" hidden>
+    <div class="settings-header">
+      <span class="settings-title">外觀與播放設定</span>
+      <button id="btn-close-settings" class="icon-btn-sm" type="button" aria-label="關閉設定">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">配色主題</div>
+      <div class="theme-grid" role="radiogroup" aria-label="選擇配色主題">
+        <button type="button" class="theme-swatch" data-theme-choice="obsidian" aria-checked="true" role="radio">
+          <span class="swatch-dot swatch-obsidian"></span>
+          <span>曜石黑</span>
+        </button>
+        <button type="button" class="theme-swatch" data-theme-choice="paper" aria-checked="false" role="radio">
+          <span class="swatch-dot swatch-paper"></span>
+          <span>暖白紙</span>
+        </button>
+        <button type="button" class="theme-swatch" data-theme-choice="alpine" aria-checked="false" role="radio">
+          <span class="swatch-dot swatch-alpine"></span>
+          <span>冷杉綠</span>
+        </button>
+        <button type="button" class="theme-swatch" data-theme-choice="amber" aria-checked="false" role="radio">
+          <span class="swatch-dot swatch-amber"></span>
+          <span>琥珀夜</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="slider-row">
+        <label for="brightness-slider" class="settings-label">畫面亮度</label>
+        <span id="brightness-value" class="slider-value">100%</span>
+      </div>
+      <input id="brightness-slider" class="range-input" type="range" min="30" max="100" step="5" value="100" />
+    </div>
+
+    <div class="settings-section settings-toggles">
+      <label class="toggle-row" for="toggle-date">
+        <span class="toggle-info">
+          <span class="toggle-title">顯示日期與星期</span>
+          <span class="toggle-sub">於時鐘上方顯示今日日期</span>
+        </span>
+        <input id="toggle-date" type="checkbox" class="switch-input" checked />
+      </label>
+
+      <label class="toggle-row" for="toggle-wakelock">
+        <span class="toggle-info">
+          <span class="toggle-title">螢幕恆亮</span>
+          <span class="toggle-sub">全螢幕時防止平板或電腦休眠</span>
+        </span>
+        <input id="toggle-wakelock" type="checkbox" class="switch-input" checked />
+      </label>
+
+      <label class="toggle-row" for="toggle-burnin">
+        <span class="toggle-info">
+          <span class="toggle-title">OLED 防烙印微移</span>
+          <span class="toggle-sub">定時極微幅平移畫面保護螢幕</span>
+        </span>
+        <input id="toggle-burnin" type="checkbox" class="switch-input" checked />
+      </label>
+    </div>
+
+    <div class="settings-footer">
+      <span>快捷鍵：</span>
+      <kbd>F</kbd> 全螢幕 · <kbd>S</kbd> 秒數 · <kbd>T</kbd> 主題 · <kbd>M</kbd> 音效
+    </div>
+  </aside>
+
+  <!-- Auto-hiding floating HUD dock -->
+  <nav id="hud-dock" class="hud-dock" aria-label="時鐘控制列">
+    <button id="btn-fullscreen" class="dock-btn dock-btn-primary" type="button" title="全螢幕播放 (F)">
+      <svg id="icon-fs-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <svg id="icon-fs-exit" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+        <polyline points="4 14 10 14 10 20"></polyline>
+        <polyline points="20 10 14 10 14 4"></polyline>
+        <line x1="14" y1="10" x2="21" y2="3"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <span id="label-fullscreen">全螢幕</span>
+    </button>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <button id="btn-format" class="dock-btn" type="button" title="切換 12/24 小時制 (H)">
+      <span id="label-format">24H</span>
+    </button>
+
+    <button id="btn-seconds" class="dock-btn" type="button" aria-pressed="false" title="顯示或隱藏秒數 (S)">
+      <span>秒數</span>
+    </button>
+
+    <button id="btn-sound" class="dock-btn" type="button" aria-pressed="false" title="翻頁機械音效 (M)" aria-label="切換翻頁音效">
+      <svg id="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button id="btn-settings" class="dock-btn" type="button" aria-expanded="false" aria-controls="settings-panel" title="更多設定">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>

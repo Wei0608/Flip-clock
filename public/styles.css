@@ -1,0 +1,886 @@
+/* ==========================================================================
+   Flip Clock — Industrial Split-Flap Design System
+   Responsive across Desktops, Landscape Tablets, and Portrait Tablets
+   ========================================================================== */
+
+:root {
+  --font-clock: 'DIN Condensed', 'Avenir Next Condensed', 'Helvetica Neue', 'Arial', system-ui, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang TC', 'Noto Sans TC', 'Segoe UI', sans-serif;
+
+  /* Flip timing */
+  --flip-half-duration: 255ms;
+  --flip-ease-in: cubic-bezier(0.38, 0.02, 0.92, 0.36);
+  --flip-ease-out: cubic-bezier(0.16, 0.84, 0.28, 1);
+
+  /* Card sizing (landscape default: 2 cards HH MM) */
+  --card-w: clamp(152px, min(41vw, 68vh), 480px);
+  --card-h: calc(var(--card-w) * 0.96);
+  --card-radius: clamp(14px, calc(var(--card-w) * 0.072), 34px);
+  --card-gap: clamp(14px, min(3.4vw, 4.5vh), 42px);
+  --digit-size: calc(var(--card-w) * 0.58);
+  --hinge-h: clamp(1.5px, calc(var(--card-h) * 0.0065), 2.5px);
+}
+
+/* 3-card landscape sizing when seconds are enabled */
+.flip-clock[data-show-seconds="true"] {
+  --card-w: clamp(104px, min(28.5vw, 58vh), 380px);
+  --card-h: calc(var(--card-w) * 0.96);
+  --card-gap: clamp(10px, min(2.4vw, 3.6vh), 32px);
+  --digit-size: calc(var(--card-w) * 0.58);
+}
+
+/* ==========================================================================
+   Curated Tactile Themes
+   ========================================================================== */
+
+/* 1. Obsidian Matte Black (Default — Classic Fliqlo / Braun Dark) */
+[data-theme="obsidian"] {
+  --bg-page: #08080a;
+  --bg-vignette: radial-gradient(ellipse at 50% 42%, #15151a 0%, #08080a 72%);
+  --card-top-bg: linear-gradient(180deg, #1d1d22 0%, #16161a 100%);
+  --card-bottom-bg: linear-gradient(180deg, #131317 0%, #19191e 100%);
+  --card-border: rgba(255, 255, 255, 0.065);
+  --card-highlight: rgba(255, 255, 255, 0.085);
+  --card-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 6px 18px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --digit-color: #f1efe9;
+  --digit-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  --hinge-color: #070709;
+  --hinge-pin: linear-gradient(180deg, #32323a 0%, #19191e 100%);
+  --date-color: rgba(241, 239, 233, 0.54);
+  --meridiem-color: rgba(241, 239, 233, 0.62);
+  --hud-bg: rgba(24, 24, 28, 0.78);
+  --hud-border: rgba(255, 255, 255, 0.11);
+  --hud-text: #f1efe9;
+  --hud-muted: rgba(241, 239, 233, 0.58);
+  --hud-hover: rgba(255, 255, 255, 0.1);
+  --hud-active-bg: rgba(241, 239, 233, 0.16);
+  --primary-bg: #f1efe9;
+  --primary-text: #0c0c0f;
+  --primary-hover: #ffffff;
+  --flap-shade: rgba(0, 0, 0, 0.62);
+}
+
+/* 2. Warm Paper (Braun Daylight / Ceramic White) */
+[data-theme="paper"] {
+  --bg-page: #e8e4dc;
+  --bg-vignette: radial-gradient(ellipse at 50% 38%, #f3f0ea 0%, #dfd9ce 78%);
+  --card-top-bg: linear-gradient(180deg, #fcfbf8 0%, #f5f2ec 100%);
+  --card-bottom-bg: linear-gradient(180deg, #ece8df 0%, #f7f4ee 100%);
+  --card-border: rgba(28, 25, 21, 0.1);
+  --card-highlight: rgba(255, 255, 255, 0.85);
+  --card-shadow:
+    0 22px 48px rgba(45, 38, 28, 0.16),
+    0 5px 14px rgba(45, 38, 28, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --digit-color: #1c1b19;
+  --digit-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  --hinge-color: #d0cabf;
+  --hinge-pin: linear-gradient(180deg, #b8b1a4 0%, #d8d2c7 100%);
+  --date-color: rgba(28, 27, 25, 0.56);
+  --meridiem-color: rgba(28, 27, 25, 0.58);
+  --hud-bg: rgba(250, 248, 243, 0.82);
+  --hud-border: rgba(28, 27, 25, 0.12);
+  --hud-text: #1c1b19;
+  --hud-muted: rgba(28, 27, 25, 0.56);
+  --hud-hover: rgba(28, 27, 25, 0.08);
+  --hud-active-bg: rgba(28, 27, 25, 0.13);
+  --primary-bg: #1c1b19;
+  --primary-text: #faf8f3;
+  --primary-hover: #312f2c;
+  --flap-shade: rgba(35, 30, 22, 0.28);
+}
+
+/* 3. Alpine Slate (Deep Botanical Pine-Charcoal) */
+[data-theme="alpine"] {
+  --bg-page: #0b1310;
+  --bg-vignette: radial-gradient(ellipse at 50% 42%, #14221d 0%, #09100d 75%);
+  --card-top-bg: linear-gradient(180deg, #1b2c25 0%, #15231d 100%);
+  --card-bottom-bg: linear-gradient(180deg, #121f1a 0%, #182822 100%);
+  --card-border: rgba(214, 232, 222, 0.08);
+  --card-highlight: rgba(214, 232, 222, 0.1);
+  --card-shadow:
+    0 24px 60px rgba(2, 8, 5, 0.72),
+    0 6px 18px rgba(2, 8, 5, 0.5),
+    inset 0 1px 0 rgba(214, 232, 222, 0.08);
+  --digit-color: #e9efe9;
+  --digit-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
+  --hinge-color: #08100d;
+  --hinge-pin: linear-gradient(180deg, #31493f 0%, #17251f 100%);
+  --date-color: rgba(233, 239, 233, 0.54);
+  --meridiem-color: rgba(233, 239, 233, 0.62);
+  --hud-bg: rgba(20, 34, 28, 0.8);
+  --hud-border: rgba(214, 232, 222, 0.12);
+  --hud-text: #e9efe9;
+  --hud-muted: rgba(233, 239, 233, 0.58);
+  --hud-hover: rgba(233, 239, 233, 0.1);
+  --hud-active-bg: rgba(233, 239, 233, 0.16);
+  --primary-bg: #e9efe9;
+  --primary-text: #0b1310;
+  --primary-hover: #ffffff;
+  --flap-shade: rgba(0, 0, 0, 0.62);
+}
+
+/* 4. Amber Night (True OLED Pitch-Black + Warm Low-Blue Bedside Amber) */
+[data-theme="amber"] {
+  --bg-page: #000000;
+  --bg-vignette: radial-gradient(ellipse at 50% 45%, #0c0905 0%, #000000 72%);
+  --card-top-bg: linear-gradient(180deg, #13100c 0%, #0e0c09 100%);
+  --card-bottom-bg: linear-gradient(180deg, #0b0907 0%, #110e0a 100%);
+  --card-border: rgba(235, 168, 76, 0.11);
+  --card-highlight: rgba(235, 168, 76, 0.08);
+  --card-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.9),
+    0 4px 16px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(235, 168, 76, 0.08);
+  --digit-color: #e6a247;
+  --digit-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  --hinge-color: #000000;
+  --hinge-pin: linear-gradient(180deg, #332718 0%, #140f09 100%);
+  --date-color: rgba(230, 162, 71, 0.52);
+  --meridiem-color: rgba(230, 162, 71, 0.64);
+  --hud-bg: rgba(18, 14, 10, 0.86);
+  --hud-border: rgba(230, 162, 71, 0.18);
+  --hud-text: #efc07d;
+  --hud-muted: rgba(239, 192, 125, 0.55);
+  --hud-hover: rgba(230, 162, 71, 0.12);
+  --hud-active-bg: rgba(230, 162, 71, 0.2);
+  --primary-bg: #e6a247;
+  --primary-text: #0a0704;
+  --primary-hover: #f2b45e;
+  --flap-shade: rgba(0, 0, 0, 0.74);
+}
+
+/* ==========================================================================
+   Reset & Base Layout
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  background-image: var(--bg-vignette);
+  color: var(--digit-color);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 360ms ease, color 360ms ease;
+}
+
+body.hud-idle.is-fullscreen {
+  cursor: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Dimmer overlay for bedtime use */
+.dimmer-veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 220ms ease;
+}
+
+/* ==========================================================================
+   Stage & Burn-in Drift Wrapper
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.clock-drift {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 34px);
+  transition: transform 1800ms ease-in-out;
+  will-change: transform;
+}
+
+/* Date bar */
+.date-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.7em;
+  font-size: clamp(13px, min(2.1vw, 2.5vh), 24px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--date-color);
+  transition: opacity 240ms ease, transform 240ms ease, color 320ms ease;
+}
+
+.date-bar.is-hidden {
+  display: none;
+}
+
+.weekday-text {
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Flip Clock Grid & Mechanical Card
+   ========================================================================== */
+
+.flip-clock {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--card-gap);
+}
+
+.flip-unit {
+  width: var(--card-w);
+  height: var(--card-h);
+  flex-shrink: 0;
+}
+
+.flip-unit[hidden] {
+  display: none;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+  perspective: 1400px;
+  transition: box-shadow 360ms ease, border-color 360ms ease;
+}
+
+/* Static top and bottom halves */
+.half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.half-top {
+  top: 0;
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+  background: var(--card-top-bg);
+}
+
+.half-bottom {
+  bottom: 0;
+  border-radius: 0 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px);
+  background: var(--card-bottom-bg);
+}
+
+/* Single continuous double-sided 3D leaf */
+.flip-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  z-index: 5;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.leaf-front {
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+  background: var(--card-top-bg);
+  transform: rotateX(0deg) translateZ(0.6px);
+}
+
+.leaf-back {
+  border-radius: 0 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px);
+  background: var(--card-bottom-bg);
+  transform: rotateX(180deg) translateZ(0.6px);
+}
+
+/* Mathematical sub-pixel alignment: both halves render a full 200% box */
+.digit-inner {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-clock);
+  font-size: var(--digit-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--digit-color);
+  text-shadow: var(--digit-shadow);
+}
+
+.half-top .digit-inner,
+.leaf-front .digit-inner {
+  top: 0;
+}
+
+.half-bottom .digit-inner,
+.leaf-back .digit-inner {
+  top: -100%;
+}
+
+/* Dynamic physical light/shadow layers animated in sync with the 3D leaf */
+.half-shade,
+.leaf-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.half-top .half-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, var(--flap-shade) 100%);
+}
+
+.half-bottom .half-shade {
+  background: linear-gradient(180deg, var(--flap-shade) 0%, transparent 100%);
+}
+
+.leaf-front .leaf-shade {
+  background: linear-gradient(180deg, transparent 0%, var(--flap-shade) 100%);
+}
+
+.leaf-back .leaf-shade {
+  background: linear-gradient(180deg, var(--flap-shade) 0%, transparent 100%);
+}
+
+/* Center mechanical split line and hinge pins */
+.hinge-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--hinge-h);
+  transform: translateY(-50%);
+  background: var(--hinge-color);
+  z-index: 8;
+  pointer-events: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.hinge-pin {
+  position: absolute;
+  top: 50%;
+  width: clamp(3px, calc(var(--card-w) * 0.016), 7px);
+  height: clamp(12px, calc(var(--card-h) * 0.07), 26px);
+  transform: translateY(-50%);
+  background: var(--hinge-pin);
+  border-radius: 2px;
+  z-index: 7;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.hinge-pin-left {
+  left: clamp(5px, calc(var(--card-w) * 0.022), 12px);
+}
+
+.hinge-pin-right {
+  right: clamp(5px, calc(var(--card-w) * 0.022), 12px);
+}
+
+/* Crisp AM/PM badge in 12-hour mode (tucked cleanly in top-left corner of hour card) */
+.meridiem-badge {
+  position: absolute;
+  left: clamp(12px, calc(var(--card-w) * 0.068), 26px);
+  top: clamp(10px, calc(var(--card-h) * 0.058), 22px);
+  font-family: var(--font-ui);
+  font-size: clamp(11px, calc(var(--card-w) * 0.072), 24px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--meridiem-color);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.meridiem-badge.is-visible {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Portrait Orientation (iPad / Android Tablet Vertical Stand & Narrow Screens)
+   ========================================================================== */
+
+@media (orientation: portrait) {
+  :root {
+    --card-w: clamp(160px, min(74vw, 39vh), 460px);
+    --card-h: calc(var(--card-w) * 0.88);
+    --card-gap: clamp(14px, 2.6vh, 32px);
+    --digit-size: calc(var(--card-w) * 0.56);
+  }
+
+  .flip-clock {
+    flex-direction: column;
+  }
+
+  .flip-clock[data-show-seconds="true"] {
+    --card-w: clamp(144px, min(64vw, 26vh), 360px);
+    --card-h: calc(var(--card-w) * 0.86);
+    --card-gap: clamp(10px, 1.8vh, 22px);
+    --digit-size: calc(var(--card-w) * 0.55);
+  }
+
+  .date-bar {
+    font-size: clamp(13px, 3.2vw, 22px);
+  }
+}
+
+/* ==========================================================================
+   Auto-Hiding Floating HUD Dock
+   ========================================================================== */
+
+.hud-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(0);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  transition: opacity 320ms ease, transform 320ms ease, background-color 320ms ease;
+}
+
+body.hud-idle .hud-dock {
+  opacity: 0;
+  transform: translateX(-50%) translateY(18px);
+  pointer-events: none;
+}
+
+.dock-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--hud-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.dock-btn:hover {
+  background: var(--hud-hover);
+}
+
+.dock-btn:active {
+  transform: scale(0.96);
+}
+
+.dock-btn:focus-visible {
+  outline: 2px solid var(--primary-bg);
+  outline-offset: 2px;
+}
+
+.dock-btn[aria-pressed="true"],
+.dock-btn[aria-expanded="true"] {
+  background: var(--hud-active-bg);
+}
+
+.dock-btn-primary {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  padding: 0 18px;
+  font-weight: 600;
+}
+
+.dock-btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--hud-border);
+  margin: 0 2px;
+}
+
+/* ==========================================================================
+   Settings Popover Panel
+   ========================================================================== */
+
+.settings-panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 68px);
+  transform: translateX(-50%);
+  width: min(356px, calc(100vw - 28px));
+  z-index: 65;
+  padding: 18px 18px 14px;
+  border-radius: 22px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-text);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.38);
+  animation: panelRise 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+@keyframes panelRise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.settings-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.icon-btn-sm {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--hud-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn-sm:hover {
+  background: var(--hud-hover);
+  color: var(--hud-text);
+}
+
+.settings-section {
+  padding: 12px 0;
+  border-top: 1px solid var(--hud-border);
+}
+
+.settings-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--hud-muted);
+  margin-bottom: 10px;
+}
+
+/* Theme Swatches */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.theme-swatch {
+  appearance: none;
+  border: 1px solid var(--hud-border);
+  background: transparent;
+  color: var(--hud-text);
+  border-radius: 12px;
+  padding: 9px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-swatch:hover {
+  background: var(--hud-hover);
+}
+
+.theme-swatch[aria-checked="true"] {
+  background: var(--hud-active-bg);
+  border-color: var(--primary-bg);
+}
+
+.swatch-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(128, 128, 128, 0.35);
+}
+
+.swatch-obsidian {
+  background: linear-gradient(135deg, #242429 50%, #09090b 50%);
+}
+
+.swatch-paper {
+  background: linear-gradient(135deg, #ffffff 50%, #dfd9ce 50%);
+}
+
+.swatch-alpine {
+  background: linear-gradient(135deg, #233a31 50%, #0c1612 50%);
+}
+
+.swatch-amber {
+  background: linear-gradient(135deg, #e6a247 50%, #090705 50%);
+}
+
+/* Brightness Slider */
+.slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.slider-row .settings-label {
+  margin-bottom: 0;
+}
+
+.slider-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-text);
+}
+
+.range-input {
+  width: 100%;
+  accent-color: var(--primary-bg);
+  cursor: pointer;
+  height: 6px;
+}
+
+/* Toggle Switches */
+.settings-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-title {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.toggle-sub {
+  font-size: 11.5px;
+  color: var(--hud-muted);
+}
+
+.switch-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--hud-hover);
+  border: 1px solid var(--hud-border);
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.switch-input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--hud-text);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.switch-input:checked {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+}
+
+.switch-input:checked::after {
+  transform: translateX(18px);
+  background: var(--primary-text);
+}
+
+.settings-footer {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hud-border);
+  font-size: 11.5px;
+  color: var(--hud-muted);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.settings-footer kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--hud-hover);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-text);
+}
+
+/* ==========================================================================
+   Toast Feedback
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  z-index: 70;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-text);
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Compact phone/narrow adjustments */
+@media (max-width: 440px) {
+  .dock-btn {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+
+  .dock-btn-primary {
+    padding: 0 14px;
+  }
+
+  .settings-footer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-unit.is-flipping .flap-top,
+  .flip-unit.is-flipping .flap-bottom,
+  .flip-unit.is-flipping .flap-top::after,
+  .flip-unit.is-flipping .flap-bottom::after {
+    animation-duration: 1ms !important;
+  }
+}
