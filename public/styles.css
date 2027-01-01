@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --font-clock: 'DIN Condensed', 'Avenir Next Condensed', 'Helvetica Neue', 'Arial', system-ui, sans-serif;
+  --font-clock: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Arial', system-ui, sans-serif;
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang TC', 'Noto Sans TC', 'Segoe UI', sans-serif;
 
   /* Flip timing */
@@ -14,19 +14,19 @@
 
   /* Card sizing (landscape default: 2 cards HH MM) */
   --card-w: clamp(152px, min(41vw, 68vh), 480px);
-  --card-h: calc(var(--card-w) * 0.96);
+  --card-h: calc(var(--card-w) * 0.92);
   --card-radius: clamp(14px, calc(var(--card-w) * 0.072), 34px);
   --card-gap: clamp(14px, min(3.4vw, 4.5vh), 42px);
-  --digit-size: calc(var(--card-w) * 0.58);
+  --digit-size: calc(var(--card-w) * 0.66);
   --hinge-h: clamp(1.5px, calc(var(--card-h) * 0.0065), 2.5px);
 }
 
 /* 3-card landscape sizing when seconds are enabled */
 .flip-clock[data-show-seconds="true"] {
   --card-w: clamp(104px, min(28.5vw, 58vh), 380px);
-  --card-h: calc(var(--card-w) * 0.96);
+  --card-h: calc(var(--card-w) * 0.92);
   --card-gap: clamp(10px, min(2.4vw, 3.6vh), 32px);
-  --digit-size: calc(var(--card-w) * 0.58);
+  --digit-size: calc(var(--card-w) * 0.66);
 }
 
 /* ==========================================================================
@@ -219,6 +219,7 @@ body.hud-idle.is-fullscreen {
 .stage {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   align-items: center;
@@ -291,6 +292,8 @@ body.hud-idle.is-fullscreen {
   box-shadow: var(--card-shadow);
   border: 1px solid var(--card-border);
   perspective: 1400px;
+  -webkit-perspective: 1400px;
+  isolation: isolate;
   transition: box-shadow 360ms ease, border-color 360ms ease;
 }
 
@@ -343,16 +346,16 @@ body.hud-idle.is-fullscreen {
 .leaf-front {
   border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
   background: var(--card-top-bg);
-  transform: rotateX(0deg) translateZ(0.6px);
+  transform: rotateX(0deg) translateZ(1px);
 }
 
 .leaf-back {
   border-radius: 0 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px);
   background: var(--card-bottom-bg);
-  transform: rotateX(180deg) translateZ(0.6px);
+  transform: rotateX(180deg) translateZ(1px);
 }
 
-/* Mathematical sub-pixel alignment: both halves render a full 200% box */
+/* Mathematical sub-pixel alignment + optical cap-height centering across iPadOS/macOS/Windows/Android */
 .digit-inner {
   position: absolute;
   left: 0;
@@ -365,8 +368,10 @@ body.hud-idle.is-fullscreen {
   font-size: var(--digit-size);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   color: var(--digit-color);
   text-shadow: var(--digit-shadow);
 }
@@ -470,9 +475,9 @@ body.hud-idle.is-fullscreen {
 @media (orientation: portrait) {
   :root {
     --card-w: clamp(160px, min(74vw, 39vh), 460px);
-    --card-h: calc(var(--card-w) * 0.88);
+    --card-h: calc(var(--card-w) * 0.86);
     --card-gap: clamp(14px, 2.6vh, 32px);
-    --digit-size: calc(var(--card-w) * 0.56);
+    --digit-size: calc(var(--card-w) * 0.64);
   }
 
   .flip-clock {
@@ -481,9 +486,9 @@ body.hud-idle.is-fullscreen {
 
   .flip-clock[data-show-seconds="true"] {
     --card-w: clamp(144px, min(64vw, 26vh), 360px);
-    --card-h: calc(var(--card-w) * 0.86);
+    --card-h: calc(var(--card-w) * 0.84);
     --card-gap: clamp(10px, 1.8vh, 22px);
-    --digit-size: calc(var(--card-w) * 0.55);
+    --digit-size: calc(var(--card-w) * 0.62);
   }
 
   .date-bar {
