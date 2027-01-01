@@ -25,6 +25,12 @@
 | `M` | 開啟／靜音機械翻頁聲 |
 | `D` | 顯示／隱藏日期與星期 |
 
+## 線上使用（GitHub Pages）
+
+- 網址：https://wei0608.github.io/flip-clock/
+- 顯示時間為**開啟裝置（平板／電腦）當下的本機時間與時區**。
+- 每次推送到 `main` 分支時，`.github/workflows/deploy-pages.yml` 會自動執行語法檢查並部署 `public/` 至 GitHub Pages。
+
 ## 本機執行
 
 需要 Node.js 18 以上（無需安裝任何第三方套件）：
@@ -34,5 +40,3 @@ npm start
 ```
 
 啟動後於瀏覽器開啟 `http://localhost:8080`。
-
-> 若想直接以純靜態網頁部署（例如 GitHub Pages），直接發佈 `public/` 目錄即可。
