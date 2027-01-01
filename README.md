@@ -27,7 +27,7 @@
 
 ## 線上使用（GitHub Pages）
 
-- 網址：https://wei0608.github.io/flip-clock/
+- 網址：https://wei0608.github.io/Flip-clock/
 - 顯示時間為**開啟裝置（平板／電腦）當下的本機時間與時區**。
 - 每次推送到 `main` 分支時，`.github/workflows/deploy-pages.yml` 會自動執行語法檢查並部署 `public/` 至 GitHub Pages。
 
